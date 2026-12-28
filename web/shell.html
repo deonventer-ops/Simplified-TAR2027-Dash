@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<title>TAR 2027 progress</title>
+<style>{{theme}}</style>
+</head>
+<body>
+<form id="lock">
+  <h1>TAR 2027 progress</h1>
+  <label for="password">Password</label>
+  <input id="password" type="password" autocomplete="current-password" required autofocus>
+  <button type="submit">Open dashboard</button>
+  <p id="lock-note" role="status"></p>
+</form>
+<script>{{d3}}</script>
+<script>{{runtime}}</script>
+<main id="dashboard" hidden>
+{{page}}
+</main>
+<script type="application/json" id="sealed">{{sealed}}</script>
+<script>
+document.getElementById('lock').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const note = document.getElementById('lock-note'), button = e.target.querySelector('button'), field = document.getElementById('password');
+  if (!window.crypto?.subtle || !window.DecompressionStream) { note.textContent = 'This browser is too old to open the dashboard. Please update it.'; return; }
+  button.disabled = true; note.textContent = 'Opening…';
+  let data;
+  try {
+    const s = JSON.parse(document.getElementById('sealed').textContent), bytes = (t) => Uint8Array.from(atob(t), (c) => c.charCodeAt(0));
+    const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(field.value), 'PBKDF2', false, ['deriveKey']);
+    const key = await crypto.subtle.deriveKey({name: 'PBKDF2', hash: 'SHA-256', salt: bytes(s.salt), iterations: s.rounds}, base, {name: 'AES-GCM', length: 256}, false, ['decrypt']);
+    const packed = await crypto.subtle.decrypt({name: 'AES-GCM', iv: bytes(s.iv)}, key, bytes(s.data));
+    data = await new Response(new Blob([packed]).stream().pipeThrough(new DecompressionStream('gzip'))).json();
+  } catch { note.textContent = 'That password did not work.'; button.disabled = false; field.select(); return; }
+  field.value = '';
+  e.target.hidden = true;
+  document.getElementById('dashboard').hidden = false;
+  dash.load(data);
+});
+</script>
+</body>
+</html>

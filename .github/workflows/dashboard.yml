@@ -1,0 +1,77 @@
+name: Refresh dashboard
+
+on:
+  schedule:
+    - cron: '17 */2 * * *' # every two hours
+  workflow_dispatch: # the "Run workflow" button
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: dashboard
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    outputs:
+      ready: ${{ steps.setup.outputs.ready }}
+    steps:
+      - name: Check the setup is finished
+        id: setup
+        env:
+          GOOGLE_SERVICE_ACCOUNT_KEY: ${{ secrets.GOOGLE_SERVICE_ACCOUNT_KEY }}
+          DASHBOARD_PASSWORD: ${{ secrets.DASHBOARD_PASSWORD }}
+        run: |
+          if [ -n "$GOOGLE_SERVICE_ACCOUNT_KEY" ] && [ -n "$DASHBOARD_PASSWORD" ]; then
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "::warning::Nothing was built. Add the GOOGLE_SERVICE_ACCOUNT_KEY and DASHBOARD_PASSWORD secrets first (see README)."
+          fi
+      - uses: actions/checkout@v7
+        if: steps.setup.outputs.ready
+      - uses: actions/setup-python@v7
+        if: steps.setup.outputs.ready
+        with:
+          python-version: '3.13'
+          cache: pip
+      - name: Install
+        if: steps.setup.outputs.ready
+        run: pip install -r requirements.txt
+      - name: Fetch the newest schedules from Google Drive
+        if: steps.setup.outputs.ready
+        env:
+          GOOGLE_SERVICE_ACCOUNT_KEY: ${{ secrets.GOOGLE_SERVICE_ACCOUNT_KEY }}
+          DRIVE_FOLDER_ID: 1L_PfHYggT7G3QnCzT6Pm7za_7_-usd_W
+        run: python scripts/fetch_drive.py build/xer
+      - name: Work out the dashboard figures
+        if: steps.setup.outputs.ready
+        run: mkdir -p build/data && python scripts/refresh.py build/xer build/data
+      - name: Build the password-protected page
+        if: steps.setup.outputs.ready
+        env:
+          DASHBOARD_PASSWORD: ${{ secrets.DASHBOARD_PASSWORD }}
+        run: python scripts/build_site.py build/data build/site
+      # Only the encrypted page leaves this job. Never upload build/xer or build/data.
+      - uses: actions/upload-pages-artifact@v5
+        if: steps.setup.outputs.ready
+        with:
+          path: build/site
+
+  publish:
+    needs: build
+    if: needs.build.outputs.ready
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - id: deploy
+        uses: actions/deploy-pages@v5

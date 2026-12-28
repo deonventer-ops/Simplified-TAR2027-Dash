@@ -1,0 +1,4 @@
+*.xer
+*.zip
+/build/
+__pycache__/

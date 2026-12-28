@@ -1,0 +1,436 @@
+<meta name="dash-one-writer">
+<meta name="dash-form" content="dashboard">
+<style>
+.sc{display:grid;gap:var(--cds-gap-lg);color:var(--color-fg);font-family:var(--font-anthropic-sans)}
+.sc-title{font-family:var(--font-anthropic-serif);font-weight:400;font-size:calc(var(--cds-font-size-title)*1.3);margin:0 0 6px;line-height:1.2}
+.sc-lead{margin:0;font-size:var(--cds-font-size-heading);line-height:1.45}
+.sc-lead b{font-weight:var(--cds-font-weight-medium)}
+.sc-note{margin:6px 0 0;color:var(--color-fg-muted);font-size:var(--cds-font-size-body);line-height:1.45;max-width:78ch}
+.sc-tabs{display:flex;gap:22px;border-bottom:1px solid var(--color-border-line)}
+.sc-tab{font:inherit;font-size:var(--cds-font-size-heading);background:none;border:0;border-bottom:2px solid transparent;margin-bottom:-1px;padding:6px 0 9px;color:var(--color-fg-muted);cursor:pointer}
+.sc-tab[aria-selected=true]{color:var(--color-fg);border-bottom-color:var(--color-fg)}
+.sc-tab:focus-visible{outline:2px solid var(--color-fg);outline-offset:2px}
+.sc-panel{display:grid;gap:var(--cds-gap-lg);min-width:0}
+.sc-panel>*{min-width:0}
+.sc-table td.sc-l,.sc-table th.sc-l{text-align:left}
+.sc-table td.sc-w{white-space:normal;min-width:180px}
+.sc-list td{vertical-align:top}
+.sc-scroll.sc-tall{max-height:640px}
+.sc-table tr:last-child.sc-sum td{font-weight:var(--cds-font-weight-medium)}
+.sc-filters{display:grid;gap:10px}
+.sc-row{display:grid;grid-template-columns:92px minmax(0,1fr);gap:10px;align-items:start}
+.sc-lab{font-size:var(--cds-font-size-body);color:var(--color-fg-muted);padding-top:6px}
+.sc-chips{display:flex;flex-wrap:wrap;gap:6px;min-height:30px}
+.sc-chip{font:inherit;font-size:var(--cds-font-size-body);line-height:1.2;padding:6px 11px;border-radius:999px;border:1px solid var(--color-border-line);background:transparent;color:var(--color-fg);cursor:pointer}
+.sc-chip:hover{border-color:var(--color-fg-muted)}
+.sc-chip:focus-visible{outline:2px solid var(--color-fg);outline-offset:2px}
+.sc-chip[aria-pressed=true]{background:var(--color-fg);border-color:var(--color-fg);color:var(--color-bg)}
+.sc-tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--cds-gap-md)}
+.sc-card{background:var(--color-panel);border:1px solid var(--color-border-line);border-radius:var(--cds-radius);padding:var(--cds-pad-lg);min-width:0}
+.sc-k{font-size:var(--cds-font-size-body);color:var(--color-fg-muted);margin:0 0 4px}
+.sc-v{font-family:var(--font-anthropic-serif);font-weight:400;font-size:calc(var(--cds-font-size-title)*1.25);line-height:1.15;margin:0;white-space:nowrap}
+.sc-s{font-size:var(--cds-font-size-caption);color:var(--color-fg-muted);margin:6px 0 0;font-variant-numeric:tabular-nums}
+.sc-ok{color:var(--color-ok)}.sc-bad{color:var(--color-bad)}
+.sc-head{display:flex;flex-wrap:wrap;gap:10px 18px;justify-content:space-between;align-items:center;margin-bottom:10px}
+.sc-h2{font-size:var(--cds-font-size-heading);font-weight:var(--cds-font-weight-medium);margin:0}
+.sc-tools{display:flex;flex-wrap:wrap;gap:6px 16px}
+.sc-legend{display:flex;flex-wrap:wrap;gap:4px 18px;font-size:var(--cds-font-size-body);color:var(--color-fg);margin:0 0 6px}
+.sc-legend span{display:inline-flex;align-items:center;gap:7px}
+.sc-legend i{width:22px;height:0;border-top:2px solid}
+.sc-legend .sc-bar{width:11px;height:11px;border:0;border-radius:2px}
+.sc [hidden]{display:none}
+.sc-i-p{border-color:var(--cds-text-secondary)!important}
+.sc-chart{position:relative;min-height:340px}
+.sc-chart svg{display:block;width:100%}
+.sc-chart .tick text{font-family:var(--font-anthropic-sans);font-size:var(--cds-font-size-caption);fill:var(--cds-text-secondary)}
+.sc-tip{position:absolute;top:0;left:0;pointer-events:none;background:var(--cds-surface-popover);border:1px solid var(--cds-border);box-shadow:var(--cds-shadow-popover);border-radius:var(--cds-radius);padding:8px 11px;font-size:var(--cds-font-size-caption);line-height:1.55;white-space:nowrap;font-variant-numeric:tabular-nums}
+.sc-tip b{display:block;font-weight:var(--cds-font-weight-medium)}
+.sc-tip div{display:flex;justify-content:space-between;gap:16px}
+.sc-tip em{font-style:normal;color:var(--cds-text-secondary)}
+.sc-empty{color:var(--color-fg-muted);padding:60px 0;text-align:center}
+.sc-det summary{cursor:pointer;font-size:var(--cds-font-size-body);color:var(--color-fg-muted)}
+.sc-scroll{max-height:360px;overflow:auto;margin-top:10px}
+.sc-table{border-collapse:collapse;width:100%;font-size:var(--cds-font-size-body);font-variant-numeric:tabular-nums}
+.sc-table th,.sc-table td{text-align:right;padding:5px 10px;border-bottom:1px solid var(--color-border-line);white-space:nowrap}
+.sc-table th{font-weight:var(--cds-font-weight-medium);position:sticky;top:0;background:var(--color-panel)}
+.sc-table th:first-child,.sc-table td:first-child{text-align:left}
+@media (max-width:760px){.sc-tiles{grid-template-columns:repeat(2,minmax(0,1fr))}.sc-row{grid-template-columns:1fr;gap:4px}.sc-lab{padding-top:0}.sc-v{font-size:var(--cds-font-size-title)}}
+</style>
+<div class="sc">
+  <header id="intro">
+    <h1 class="sc-title" id="page-title">TAR 2027 progress</h1>
+    <p class="sc-lead" id="takeaway">At <span data-draw="date">—</span>, <b data-draw="actualPct" data-source="summary" data-field="actual_pct" data-row="0">—</b> of the selected work is done, against <b data-draw="plannedPct" data-source="summary" data-field="planned_pct" data-row="0">—</b> planned.</p>
+    <p class="sc-note" id="baseline-note">Planned uses the planned dates in the current P6 schedule, because the export has no approved baseline in it. Work that slipped and was given a new date is not counted as late here, so the true position against baseline may be less favourable.</p>
+  </header>
+
+  <div class="sc-tabs" role="tablist" aria-label="Pages">
+    <button type="button" class="sc-tab" role="tab" id="tab-progress" data-tab="progress" aria-controls="progress" aria-selected="true">Progress</button>
+    <button type="button" class="sc-tab" role="tab" id="tab-lists" data-tab="lists" aria-controls="lists" aria-selected="false">Behind and look-ahead</button>
+  </div>
+
+  <section class="sc-filters" id="filters" aria-label="Filters">
+    <div class="sc-row"><span class="sc-lab">Unit</span><div class="sc-chips" role="group" aria-label="Unit" data-draw="units" data-source="scope"></div></div>
+    <div class="sc-row"><span class="sc-lab">Discipline</span><div class="sc-chips" role="group" aria-label="Discipline" data-draw="disciplines" data-source="scope"></div></div>
+    <div class="sc-row"><span class="sc-lab">Phase</span><div class="sc-chips" role="group" aria-label="Phase" data-draw="phases" data-source="scope"></div></div>
+  </section>
+
+  <section class="sc-panel" id="progress" role="tabpanel" aria-labelledby="tab-progress">
+  <section class="sc-tiles" id="headline">
+    <div class="sc-card" id="tile-actual" data-embeddable><p class="sc-k">Actual progress</p><p class="sc-v" data-draw="actualPct" data-source="summary" data-field="actual_pct" data-row="0">—</p><p class="sc-s"><span data-draw="actualH" data-source="summary" data-field="actual_hours" data-row="0">—</span> of <span data-draw="totalH" data-source="summary" data-field="total_hours" data-row="0">—</span> labour hours earned</p></div>
+    <div class="sc-card" id="tile-planned" data-embeddable><p class="sc-k">Planned by now</p><p class="sc-v" data-draw="plannedPct" data-source="summary" data-field="planned_pct" data-row="0">—</p><p class="sc-s"><span data-draw="plannedH" data-source="summary" data-field="planned_hours" data-row="0">—</span> labour hours</p></div>
+    <div class="sc-card" id="tile-variance" data-embeddable><p class="sc-k">Ahead (+) or behind (−)</p><p class="sc-v" data-draw="varPts" data-source="summary" data-field="variance_pts" data-row="0">—</p><p class="sc-s"><span data-draw="varH" data-source="summary" data-field="variance_hours" data-row="0">—</span> labour hours</p></div>
+    <div class="sc-card" id="tile-finish" data-embeddable><p class="sc-k">Forecast finish</p><p class="sc-v" data-draw="finish" data-source="summary" data-field="forecast_finish" data-row="0">—</p><p class="sc-s"><span data-draw="doneN" data-source="summary" data-field="completed" data-row="0">—</span> of <span data-draw="allN" data-source="summary" data-field="activities" data-row="0">—</span> activities complete</p></div>
+  </section>
+
+  <div class="sc-chips" id="view-switch" role="group" aria-label="Graph"><button type="button" class="sc-chip" data-set="view" data-val="curve" aria-pressed="true">S-curve</button><button type="button" class="sc-chip" data-set="view" data-val="volume" aria-pressed="false">Volume per day</button></div>
+
+  <section class="sc-card" id="volume" data-view="volume" data-embeddable data-source="volume_days" hidden>
+    <div class="sc-head">
+      <h2 class="sc-h2" id="volume-title">Scheduled activities per day, and how many are already complete</h2>
+      <div class="sc-tools"><div class="sc-chips" role="group" aria-label="Period"><button type="button" class="sc-chip" data-set="range" data-val="tar" aria-pressed="true">From TAR start</button><button type="button" class="sc-chip" data-set="range" data-val="full" aria-pressed="false">Include pre-TAR</button></div></div>
+    </div>
+    <p class="sc-note" id="volume-lead" style="margin:0 0 10px"><b data-draw="volDone" data-source="volume_total" data-field="completed" data-row="0">—</b> activities are complete. <b data-draw="volAdvance" data-source="volume_total" data-field="in_advance" data-row="0">—</b> of them were scheduled to finish after the data date, so they were done in advance. <b data-draw="volOverdue" data-source="volume_total" data-field="overdue" data-row="0">—</b> scheduled to finish by now are still open.</p>
+    <div class="sc-legend"><span><i class="sc-bar" data-swatch="bar"></i>Completed, on its planned day</span><span><i class="sc-i-p"></i>Scheduled to finish</span></div>
+    <div class="sc-chart" data-draw="volumeChart" data-source="volume_days scope"></div>
+  </section>
+  <details class="sc-card sc-det" id="volume-table" data-view="volume" hidden><summary>Daily activity counts for this selection</summary>
+    <div class="sc-scroll"><table class="sc-table" data-source="volume_days" data-row-key="day"><thead><tr><th data-field="day">Planned day</th><th data-field="completed">Completed</th><th data-field="scheduled">Scheduled to finish</th></tr></thead><tbody data-draw="volumeRows"></tbody></table></div>
+  </details>
+
+  <section class="sc-card" data-view="curve" id="s-curve" data-embeddable data-source="curve">
+    <div class="sc-head">
+      <h2 class="sc-h2" id="curve-title">Cumulative progress</h2>
+      <div class="sc-tools">
+        <div class="sc-chips" role="group" aria-label="Measure"><button type="button" class="sc-chip" data-set="measure" data-val="pct" aria-pressed="true">% complete</button><button type="button" class="sc-chip" data-set="measure" data-val="hours" aria-pressed="false">Labour hours</button></div>
+        <div class="sc-chips" role="group" aria-label="Period"><button type="button" class="sc-chip" data-set="range" data-val="tar" aria-pressed="true">From TAR start</button><button type="button" class="sc-chip" data-set="range" data-val="full" aria-pressed="false">Include pre-TAR</button></div>
+      </div>
+    </div>
+    <div class="sc-legend"><span><i class="sc-i-p"></i>Planned</span><span><i data-swatch="solid"></i>Actual</span><span><i data-swatch="dash"></i>Forecast</span></div>
+    <div class="sc-chart" data-draw="chart"></div>
+  </section>
+
+  <details class="sc-card sc-det" id="daily-table" data-view="curve"><summary>Daily figures for this selection</summary>
+    <div class="sc-scroll"><table class="sc-table" data-source="curve" data-row-key="day"><thead><tr><th data-field="day">08:00 on</th><th data-field="planned_pct">Planned %</th><th data-field="actual_pct">Actual %</th><th data-field="forecast_pct">Forecast %</th><th data-field="planned_hours">Planned h</th><th data-field="actual_hours">Actual h</th><th data-field="forecast_hours">Forecast h</th></tr></thead><tbody data-draw="rows"></tbody></table></div>
+  </details>
+  <details class="sc-card sc-det" id="method"><summary>How progress is worked out</summary>
+    <p class="sc-note">Each activity is weighted by its budgeted labour hours; crane and other equipment hours are left out. Actual is budgeted hours times the P6 % complete, spread between the actual start and finish. Forecast adds the remaining hours on the current early dates. Hours are spread evenly over each activity’s working calendar, and every point is the position at 08:00.</p>
+    <p class="sc-note">Most preparation work was planned from June but carries actual dates of 10 to 12 December in P6. The actual line therefore jumps on those days when pre-TAR is included.</p>
+    <p class="sc-note">The volume graph counts activities on the calendar day they are planned to finish, midnight to midnight. A completed activity stays on its planned day, whatever day it was carried out, so bars after the data date are work done in advance. Milestones are left out.</p>
+  </details>
+  </section>
+
+  <section class="sc-panel" id="lists" role="tabpanel" aria-labelledby="tab-lists" hidden>
+    <div class="sc-card" id="list-summary" data-embeddable>
+      <h2 class="sc-h2" id="summary-title">Summary per trade</h2>
+      <p class="sc-note" id="list-window">Behind means open with a planned finish at or before <span data-draw="listDate">—</span>. The look-aheads cover all open work due to start, or already under way, in the 3 or 7 days after that. Work that is behind is included in both.</p>
+      <div class="sc-scroll"><table class="sc-table" data-source="work_summary" data-row-key="discipline"><thead><tr><th data-field="discipline">Trade</th><th data-field="behind">Behind</th><th data-field="d3">Next 3 days</th><th data-field="d7">Next 7 days</th><th data-field="d3_hours">Labour h left, 3 days</th><th data-field="d7_hours">Labour h left, 7 days</th></tr></thead><tbody data-draw="workSummary"></tbody></table></div>
+    </div>
+    <div class="sc-card" id="work-list">
+      <div class="sc-head">
+        <div class="sc-chips" role="group" aria-label="List"><button type="button" class="sc-chip" data-set="list" data-val="behind" aria-pressed="true">Behind schedule</button><button type="button" class="sc-chip" data-set="list" data-val="d3" aria-pressed="false">3-day look-ahead</button><button type="button" class="sc-chip" data-set="list" data-val="d7" aria-pressed="false">7-day look-ahead</button></div>
+        <div class="sc-chips"><button type="button" class="sc-chip" id="to-excel" data-export="xlsx">Download Excel</button><button type="button" class="sc-chip" id="to-pdf" data-export="pdf">Download printable PDF</button></div>
+      </div>
+      <p class="sc-note" id="export-note" style="margin:0 0 6px">Both files hold the full list for the units, trades and phases selected above, with a separate sheet for each trade and a line for the responsible person to sign.</p>
+      <p class="sc-note" role="status" data-export-note="empty" hidden>There is nothing to export for this selection.</p>
+      <p class="sc-note" role="status" data-export-note="off" hidden>Downloads are not available in this view. Open the dashboard on claude.ai in a browser or the desktop app.</p>
+      <p class="sc-note" role="status" data-export-note="failed" hidden>The file was not saved. Please try again.</p>
+      <p class="sc-note" id="list-count"><b data-draw="listShown">—</b> of <b data-draw="listTotal">—</b> activities shown. <button type="button" class="sc-chip" data-set="all" data-val="yes" aria-pressed="false">Show all</button></p>
+      <div class="sc-scroll sc-tall"><table class="sc-table sc-list" data-source="work_list" data-row-key="id"><thead><tr><th data-field="id">Activity ID</th><th data-field="late_h">Late by (h)</th><th class="sc-l" data-field="activity">Activity</th><th class="sc-l" data-field="job">Job / equipment</th><th class="sc-l" data-field="discipline">Trade</th><th class="sc-l" data-field="unit">Unit</th><th data-field="start">Start</th><th data-field="finish">Forecast finish</th><th data-field="pct">% done</th><th data-field="hours_left">Labour h left</th><th data-field="float_h">Total float (h)</th></tr></thead><tbody data-draw="workRows"></tbody></table></div>
+    </div>
+  </section>
+</div>
+<script>
+dash.calc('summary', {
+  title: 'Progress of the selection', description: 'Planned and earned hours at the data date for the chosen units, disciplines and phases.',
+  inputs: ['daily', 'scope'],
+  fn: (daily, scope) => {
+    const p = dash.params();
+    const on = (r) => [['units', 'unit'], ['disciplines', 'discipline'], ['phases', 'phase']].every(([k, c]) => !(p[k] || []).length || p[k].includes(r[c]));
+    const s = scope.filter(on), sum = (rows, c) => rows.reduce((t, r) => t + r[c], 0), r1 = (x) => Math.round(x * 10) / 10;
+    const date = scope.length ? scope[0].data_date : null;
+    const total = sum(s, 'hours'), actual = sum(s, 'earned');
+    const planned = sum(daily.filter((r) => on(r) && r.day <= (date || '').slice(0, 10)), 'planned');
+    const pct = (x) => total ? r1(100 * x / total) : null;
+    return [{data_date: date, total_hours: Math.round(total), actual_hours: Math.round(actual), planned_hours: Math.round(planned),
+      actual_pct: pct(actual), planned_pct: pct(planned), variance_pts: total ? r1(pct(actual) - pct(planned)) : null, variance_hours: Math.round(actual) - Math.round(planned),
+      activities: sum(s, 'activities'), completed: sum(s, 'completed'),
+      forecast_finish: s.reduce((m, r) => r.forecast_finish > m ? r.forecast_finish : m, '') || null}];
+  }
+});
+dash.calc('curve', {
+  title: 'Cumulative curves by day', description: 'Running totals of planned, earned and forecast labour hours for the selection.',
+  inputs: ['daily', 'scope'],
+  fn: (daily, scope) => {
+    const p = dash.params();
+    const on = (r) => [['units', 'unit'], ['disciplines', 'discipline'], ['phases', 'phase']].every(([k, c]) => !(p[k] || []).length || p[k].includes(r[c]));
+    const total = scope.filter(on).reduce((t, r) => t + r.hours, 0);
+    const rows = daily.filter(on);
+    if (!rows.length || !total) return [];
+    const date = scope[0].data_date.slice(0, 10), by = {};
+    rows.forEach((r) => { const b = by[r.day] ||= [0, 0, 0]; b[0] += r.planned; b[1] += r.actual; b[2] += r.forecast; });
+    const step = (d, n) => new Date(Date.parse(d) + n * 864e5).toISOString().slice(0, 10);
+    const days = Object.keys(by).sort(), tar = daily.filter((r) => r.phase !== 'Preparation').reduce((m, r) => r.day < m ? r.day : m, '9999');
+    const last = [days[days.length - 1], date].sort()[1], onlyPrep = rows.every((r) => r.phase === 'Preparation');
+    const from = p.range === 'full' || onlyPrep ? step([days[0], date].sort()[0], -1) : step([days[0], tar].sort()[1] < date ? [days[0], tar].sort()[1] : date, -1);
+    const r1 = (x) => Math.round(x * 10) / 10, pct = (x) => x === null ? null : r1(100 * x / total), h = (x) => x === null ? null : Math.round(x);
+    const out = []; let a = 0, b = 0, c = 0;
+    for (let d = step(days[0] < from ? days[0] : from, 0); d <= last; d = step(d, 1)) {
+      const v = by[d] || [0, 0, 0]; a += v[0]; b += v[1]; c += v[2];
+      if (d < from) continue;
+      const act = d <= date ? b : null, fc = d >= date ? b + c : null;
+      out.push({day: d, planned_pct: pct(a), actual_pct: pct(act), forecast_pct: pct(fc), planned_hours: h(a), actual_hours: h(act), forecast_hours: h(fc)});
+    }
+    return out;
+  }
+});
+dash.calc('volume_total', {
+  title: 'Activities completed, in advance and overdue', description: 'Activities completed, completed ahead of a planned finish after the data date, and still open past their planned finish, for the selection.',
+  inputs: ['volume'],
+  fn: (volume) => {
+    const p = dash.params();
+    const on = (r) => [['units', 'unit'], ['disciplines', 'discipline'], ['phases', 'phase']].every(([k, c]) => !(p[k] || []).length || p[k].includes(r[c]));
+    const rows = volume.filter(on), sum = (c) => rows.reduce((t, r) => t + r[c], 0);
+    return [{completed: sum('completed'), in_advance: sum('in_advance'), overdue: sum('overdue')}];
+  }
+});
+dash.calc('volume_days', {
+  title: 'Activities per day', description: 'Activities planned to finish on each calendar day, and how many of those are complete, for the selection.',
+  inputs: ['volume', 'scope'],
+  fn: (volume, scope) => {
+    const p = dash.params();
+    const on = (r) => [['units', 'unit'], ['disciplines', 'discipline'], ['phases', 'phase']].every(([k, c]) => !(p[k] || []).length || p[k].includes(r[c]));
+    const rows = volume.filter(on);
+    if (!rows.length || !scope.length) return [];
+    const date = scope[0].data_date.slice(0, 10), by = {};
+    rows.forEach((r) => { const b = by[r.day] ||= [0, 0]; b[0] += r.completed; b[1] += r.scheduled; });
+    const step = (d, n) => new Date(Date.parse(d) + n * 864e5).toISOString().slice(0, 10);
+    const days = Object.keys(by).sort(), tar = volume.filter((r) => r.phase !== 'Preparation').reduce((m, r) => r.day < m ? r.day : m, '9999');
+    const onlyPrep = rows.every((r) => r.phase === 'Preparation'), last = [days[days.length - 1], date].sort()[1];
+    let from = p.range === 'full' || onlyPrep || days[0] > tar ? days[0] : tar;
+    if (from > date) from = date;
+    const out = [];
+    for (let d = from; d <= last; d = step(d, 1)) { const v = by[d] || [0, 0]; out.push({day: d, completed: v[0], scheduled: v[1]}); }
+    return out;
+  }
+});
+dash.calc('work_summary', {
+  title: 'Behind and look-ahead per trade', description: 'Open activities behind schedule and due in the next 3 and 7 days, per trade, for the selection.',
+  inputs: ['activities'],
+  fn: (activities) => {
+    const p = dash.params();
+    const on = (r) => [['units', 'unit'], ['disciplines', 'discipline'], ['phases', 'phase']].every(([k, c]) => !(p[k] || []).length || p[k].includes(r[c]));
+    const by = {}, blank = (d) => ({discipline: d, behind: 0, d3: 0, d7: 0, d3_hours: 0, d7_hours: 0}), all = blank('All selected');
+    activities.filter(on).forEach((r) => [by[r.discipline] ||= blank(r.discipline), all].forEach((b) => { b.behind += r.late_h !== null ? 1 : 0; b.d7 += 1; b.d7_hours += r.hours_left; if (r.within_days === 3) { b.d3 += 1; b.d3_hours += r.hours_left; } }));
+    return [...Object.values(by).sort((a, b) => a.discipline < b.discipline ? -1 : 1), all].map((b) => ({...b, d3_hours: Math.round(b.d3_hours), d7_hours: Math.round(b.d7_hours)}));
+  }
+});
+dash.calc('work_list', {
+  title: 'Activities in the chosen list', description: 'Open activities in the chosen list and selection, by trade, unit and start.',
+  inputs: ['activities'],
+  fn: (activities) => {
+    const p = dash.params(), list = p.list || 'behind';
+    const on = (r) => [['units', 'unit'], ['disciplines', 'discipline'], ['phases', 'phase']].every(([k, c]) => !(p[k] || []).length || p[k].includes(r[c]));
+    const key = (r) => [r.discipline, r.unit, r.start, r.id].join('|');
+    return activities.filter((r) => on(r) && (list === 'd7' || (list === 'd3' ? r.within_days === 3 : r.late_h !== null))).sort((a, b) => key(a) < key(b) ? -1 : 1);
+  }
+});
+</script>
+<script src="export.js"></script>
+<script>
+const n0 = d3.format(',.0f'), minus = (s) => s.replace('-', '−');
+const pctF = (v) => v.toFixed(1) + '%', sgn = (v, f) => minus((v > 0 ? '+' : '') + f(v));
+const day = (s) => new Date(s.slice(0, 10) + 'T00:00:00Z'), dF = d3.utcFormat('%-d %b %Y');
+const word = (name, fn) => dash.draw(name, (el) => {
+  const g = dash.data('summary'), r = g.status === 'ok' ? g.data[0] : null, v = r ? fn(r, el) : null;
+  el.textContent = v ?? '—';
+});
+word('date', (r) => r.data_date && `${r.data_date.slice(11)} on ${dF(day(r.data_date))}`);
+word('actualPct', (r) => r.actual_pct === null ? null : pctF(r.actual_pct));
+word('plannedPct', (r) => r.planned_pct === null ? null : pctF(r.planned_pct));
+word('actualH', (r) => n0(r.actual_hours));
+word('totalH', (r) => n0(r.total_hours));
+word('plannedH', (r) => n0(r.planned_hours));
+word('varPts', (r, el) => { el.classList.toggle('sc-ok', r.variance_pts > 0); el.classList.toggle('sc-bad', r.variance_pts < 0); return r.variance_pts === null ? null : sgn(r.variance_pts, (v) => v.toFixed(1)) + ' pts'; });
+word('varH', (r) => sgn(r.variance_hours, n0));
+word('finish', (r) => r.forecast_finish && dF(day(r.forecast_finish)));
+word('doneN', (r) => n0(r.completed));
+word('allN', (r) => n0(r.activities));
+
+const order = {phases: ['Preparation', 'De-Commisioning', 'TAR Execution', 'Re-Commisioning', 'Post TAR']};
+const nice = {'De-Commisioning': 'De-commissioning', 'Re-Commisioning': 'Re-commissioning', 'TAR Execution': 'TAR execution'};
+[['units', 'unit'], ['disciplines', 'discipline'], ['phases', 'phase']].forEach(([name, col]) => dash.draw(name, (el) => {
+  const g = dash.data('scope');
+  if (g.status !== 'ok') { el.replaceChildren(); return; }
+  const rank = (v) => { const i = (order[name] || []).indexOf(v); return i < 0 ? 99 : i; };
+  const all = [...new Set(g.data.map((r) => r[col]))].sort((a, b) => rank(a) - rank(b) || (a < b ? -1 : 1));
+  const cur = dash.params()[name] || [], had = el.contains(document.activeElement) ? document.activeElement.dataset.v : null;
+  el.replaceChildren(...['', ...all].map((v) => {
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'sc-chip'; b.dataset.v = v; b.textContent = v ? nice[v] || v : 'All';
+    b.setAttribute('aria-pressed', String(v ? cur.includes(v) : !cur.length));
+    b.onclick = () => {
+      const next = !v ? [] : cur.includes(v) ? cur.filter((x) => x !== v) : [...cur, v];
+      dash.setParams({[name]: next.length && next.length < all.length ? next : null});
+    };
+    return b;
+  }));
+  if (had !== null) [...el.children].find((b) => b.dataset.v === had)?.focus();
+}));
+
+const buttons = document.querySelectorAll('.sc-chip[data-set]');
+buttons.forEach((b) => b.addEventListener('click', () => dash.setParams({[b.dataset.set]: b.dataset.set === 'all' && setting('all') === 'yes' ? 'no' : b.dataset.val})));
+document.querySelectorAll('[data-swatch]').forEach((i) => { if (i.dataset.swatch === 'bar') { i.style.backgroundColor = dash.colors[0]; return; } i.style.borderColor = dash.colors[0]; i.style.borderTopStyle = i.dataset.swatch === 'dash' ? 'dashed' : 'solid'; });
+const setting = (k) => dash.params()[k] || {measure: 'pct', range: 'tar', view: 'curve', list: 'behind', all: 'no', tab: 'progress'}[k];
+dash.onData(() => {
+  buttons.forEach((b) => b.setAttribute('aria-pressed', String(setting(b.dataset.set) === b.dataset.val)));
+  document.querySelectorAll('[data-view]').forEach((s) => { s.hidden = s.dataset.view !== setting('view'); });
+});
+
+const say = (el, text) => { const p = document.createElement('p'); p.className = 'sc-empty'; p.textContent = text; el.replaceChildren(p); };
+dash.draw('chart', (el) => {
+  const g = dash.data('curve');
+  if (g.status !== 'ok') return say(el, g.status === 'error' ? 'The schedule data did not load.' : '—');
+  const rows = g.data;
+  if (!rows.length) return say(el, 'No labour hours in the schedule for this combination.');
+  const m = setting('measure'), P = 'planned_' + m, A = 'actual_' + m, F = 'forecast_' + m;
+  const fmt = m === 'pct' ? pctF : (v) => n0(v) + ' h';
+  const W = el.clientWidth || 600, H = Math.max(340, Math.min(460, W * 0.5)), mg = {t: 26, r: 16, b: 28, l: m === 'pct' ? 44 : 58};
+  const x = d3.scaleUtc([day(rows[0].day), day(rows[rows.length - 1].day)], [mg.l, W - mg.r]);
+  const y = d3.scaleLinear([0, m === 'pct' ? 100 : d3.max(rows, (r) => Math.max(r[P], r[F] || 0))], [H - mg.b, mg.t]);
+  if (m !== 'pct') y.nice();
+  const svg = d3.create('svg').attr('viewBox', [0, 0, W, H]).attr('height', H).attr('role', 'img').attr('aria-label', 'S-curve of cumulative planned, actual and forecast progress by day');
+  svg.append('g').selectAll('line').data(y.ticks(5)).join('line').attr('x1', mg.l).attr('x2', W - mg.r).attr('y1', y).attr('y2', y).style('stroke', 'var(--cds-chart-grid)');
+  const ax = svg.append('g').attr('transform', `translate(0,${H - mg.b})`).call(d3.axisBottom(x).ticks(Math.max(3, Math.floor(W / 95))).tickFormat(d3.utcFormat('%-d %b')).tickSize(4).tickSizeOuter(0));
+  ax.selectAll('line,path').style('stroke', 'var(--cds-chart-axis)');
+  svg.append('g').attr('transform', `translate(${mg.l},0)`).call(d3.axisLeft(y).ticks(5).tickFormat((v) => m === 'pct' ? v + '%' : n0(v)).tickSize(0).tickPadding(8)).select('.domain').remove();
+  const now = rows.filter((r) => r[A] !== null).pop();
+  if (now) {
+    const nx = x(day(now.day)), left = nx > W - 130;
+    svg.append('line').attr('x1', nx).attr('x2', nx).attr('y1', mg.t - 6).attr('y2', H - mg.b).style('stroke', 'var(--cds-chart-reference)');
+    svg.append('text').attr('x', nx + (left ? -6 : 6)).attr('y', mg.t - 8).attr('text-anchor', left ? 'end' : 'start').style('font-size', 'var(--cds-font-size-caption)').style('fill', 'var(--cds-text-secondary)').text('Data date ' + d3.utcFormat('%-d %b')(day(now.day)));
+  }
+  const line = (k) => d3.line().defined((r) => r[k] !== null).x((r) => x(day(r.day))).y((r) => y(r[k]))(rows);
+  const path = (k, color, w, dashA) => svg.append('path').attr('d', line(k)).attr('fill', 'none').attr('stroke-width', w).attr('stroke-linejoin', 'round').attr('stroke-dasharray', dashA).style('stroke', color);
+  path(P, 'var(--cds-text-secondary)', 2, null);
+  path(F, dash.colors[0], 2, '6 4');
+  path(A, dash.colors[0], 3, null);
+  if (now) svg.append('circle').attr('cx', x(day(now.day))).attr('cy', y(now[A])).attr('r', 4.5).attr('stroke-width', 2).style('fill', dash.colors[0]).style('stroke', 'var(--color-panel)');
+  const hair = svg.append('line').attr('y1', mg.t).attr('y2', H - mg.b).style('stroke', 'var(--cds-chart-axis)').style('display', 'none');
+  const tip = document.createElement('div'); tip.className = 'sc-tip'; tip.style.display = 'none';
+  svg.node().addEventListener('pointermove', (e) => {
+    const px = d3.pointer(e, svg.node())[0], i = Math.max(0, Math.min(rows.length - 1, Math.round((x.invert(px) - day(rows[0].day)) / 864e5))), r = rows[i], cx = x(day(r.day));
+    hair.style('display', null).attr('x1', cx).attr('x2', cx);
+    const b = document.createElement('b'); b.textContent = '08:00, ' + d3.utcFormat('%a %-d %b %Y')(day(r.day));
+    const items = [['Planned', r[P]], ['Actual', r[A]], ['Forecast', r[A] === null ? r[F] : null]].filter((q) => q[1] !== null).map(([k, v]) => { const d = document.createElement('div'), a = document.createElement('em'), s = document.createElement('span'); a.textContent = k; s.textContent = fmt(v); d.append(a, s); return d; });
+    tip.replaceChildren(b, ...items); tip.style.display = '';
+    const w = tip.offsetWidth; tip.style.transform = `translate(${cx + 14 + w > W ? Math.max(0, cx - w - 14) : cx + 14}px,${mg.t + 8}px)`;
+  });
+  svg.node().addEventListener('pointerleave', () => { hair.style('display', 'none'); tip.style.display = 'none'; });
+  el.replaceChildren(svg.node(), tip);
+});
+dash.draw('rows', (el) => {
+  const g = dash.data('curve');
+  d3.select(el).selectAll('tr').data(g.status === 'ok' ? g.data : []).join('tr').attr('data-key', (r) => r.day)
+    .selectAll('td').data((r) => [dF(day(r.day)), ...['planned_pct', 'actual_pct', 'forecast_pct'].map((k) => r[k] === null ? '' : r[k].toFixed(1)), ...['planned_hours', 'actual_hours', 'forecast_hours'].map((k) => r[k] === null ? '' : n0(r[k]))]).join('td').text((v) => v);
+});
+Object.entries({volDone: 'completed', volAdvance: 'in_advance', volOverdue: 'overdue'}).forEach(([name, k]) => dash.draw(name, (el) => {
+  const g = dash.data('volume_total');
+  el.textContent = g.status === 'ok' ? n0(g.data[0][k]) : '—';
+}));
+dash.draw('volumeChart', (el) => {
+  const g = dash.data('volume_days');
+  if (g.status !== 'ok') return say(el, g.status === 'error' ? 'The schedule data did not load.' : '—');
+  const rows = g.data;
+  if (!rows.length) return say(el, 'No activities in the schedule for this combination.');
+  const W = el.clientWidth || 600, H = Math.max(340, Math.min(460, W * 0.5)), mg = {t: 26, r: 14, b: 28, l: 48};
+  const step = (W - mg.l - mg.r) / rows.length, bw = Math.max(1, Math.min(26, step - (step > 5 ? 2 : 0.5)));
+  const x = d3.scaleUtc([day(rows[0].day), new Date(+day(rows[0].day) + rows.length * 864e5)], [mg.l, W - mg.r]), mid = (r) => x(day(r.day)) + step / 2;
+  const y = d3.scaleLinear([0, d3.max(rows, (r) => Math.max(r.completed || 0, r.scheduled)) || 1], [H - mg.b, mg.t]).nice(), y0 = H - mg.b;
+  const svg = d3.create('svg').attr('viewBox', [0, 0, W, H]).attr('height', H).attr('role', 'img').attr('aria-label', 'Line of activities scheduled to finish per day, with bars for how many of those are complete');
+  const ticks = y.ticks(5).filter(Number.isInteger);
+  svg.append('g').selectAll('line').data(ticks).join('line').attr('x1', mg.l).attr('x2', W - mg.r).attr('y1', y).attr('y2', y).style('stroke', 'var(--cds-chart-grid)');
+  const every = Math.max(1, Math.ceil(rows.length / Math.max(3, Math.floor(W / 95))));
+  const lab = rows.filter((r, i) => i % every === 0 && mid(r) < W - 24);
+  svg.append('g').attr('class', 'tick').selectAll('text').data(lab).join('text').attr('x', mid).attr('y', H - 8).attr('text-anchor', 'middle').text((r) => d3.utcFormat('%-d %b')(day(r.day)));
+  svg.append('g').attr('class', 'tick').selectAll('text').data(ticks).join('text').attr('x', mg.l - 8).attr('y', (v) => y(v) + 4).attr('text-anchor', 'end').text(n0);
+  svg.append('line').attr('x1', mg.l).attr('x2', W - mg.r).attr('y1', y0).attr('y2', y0).style('stroke', 'var(--cds-chart-axis)');
+  const hover = svg.append('rect').attr('y', mg.t).attr('height', y0 - mg.t).attr('width', step).style('fill', 'var(--cds-chart-grid)').style('display', 'none');
+  svg.append('g').selectAll('path').data(rows.filter((r) => r.completed)).join('path').attr('d', (r) => {
+    const l = mid(r) - bw / 2, t = y(r.completed), c = Math.min(4, bw / 2, y0 - t);
+    return `M${l},${y0}V${t + c}Q${l},${t} ${l + c},${t}H${l + bw - c}Q${l + bw},${t} ${l + bw},${t + c}V${y0}Z`;
+  }).style('fill', dash.colors[0]);
+  const sc = dash.data('scope'), now = sc.status === 'ok' ? rows.find((r) => r.day === sc.data[0].data_date.slice(0, 10)) : null;
+  if (now) {
+    const nx = mid(now), left = nx > W - 130;
+    svg.append('line').attr('x1', nx).attr('x2', nx).attr('y1', mg.t - 6).attr('y2', y0).style('stroke', 'var(--cds-chart-reference)');
+    svg.append('text').attr('x', nx + (left ? -6 : 6)).attr('y', mg.t - 8).attr('text-anchor', left ? 'end' : 'start').style('font-size', 'var(--cds-font-size-caption)').style('fill', 'var(--cds-text-secondary)').text('Data date ' + d3.utcFormat('%-d %b')(day(now.day)));
+  }
+  const line = d3.line().x(mid).y((r) => y(r.scheduled))(rows);
+  if (bw > 6) svg.append('path').attr('d', line).attr('fill', 'none').attr('stroke-width', 5).style('stroke', 'var(--color-panel)');
+  svg.append('path').attr('d', line).attr('fill', 'none').attr('stroke-width', 2).attr('stroke-linejoin', 'round').style('stroke', 'var(--cds-text-secondary)');
+  const tip = document.createElement('div'); tip.className = 'sc-tip'; tip.style.display = 'none';
+  svg.node().addEventListener('pointermove', (e) => {
+    const r = rows[Math.max(0, Math.min(rows.length - 1, Math.floor((d3.pointer(e, svg.node())[0] - mg.l) / step)))], cx = mid(r);
+    hover.style('display', null).attr('x', cx - step / 2);
+    const b = document.createElement('b'); b.textContent = d3.utcFormat('%a %-d %b %Y')(day(r.day));
+    const items = [['Completed', r.completed], ['Scheduled', r.scheduled]].filter((q) => q[1] !== null).map(([k, v]) => { const d = document.createElement('div'), a = document.createElement('em'), s = document.createElement('span'); a.textContent = k; s.textContent = n0(v); d.append(a, s); return d; });
+    tip.replaceChildren(b, ...items); tip.style.display = '';
+    const w = tip.offsetWidth; tip.style.transform = `translate(${cx + 14 + w > W ? Math.max(0, cx - w - 14) : cx + 14}px,${mg.t + 8}px)`;
+  });
+  svg.node().addEventListener('pointerleave', () => { hover.style('display', 'none'); tip.style.display = 'none'; });
+  el.replaceChildren(svg.node(), tip);
+});
+dash.draw('volumeRows', (el) => {
+  const g = dash.data('volume_days');
+  d3.select(el).selectAll('tr').data(g.status === 'ok' ? g.data : []).join('tr').attr('data-key', (r) => r.day)
+    .selectAll('td').data((r) => [dF(day(r.day)), n0(r.completed), n0(r.scheduled)]).join('td').text((v) => v);
+});
+
+const openTab = (t) => {
+  document.querySelectorAll('[data-tab]').forEach((b) => b.setAttribute('aria-selected', String(b.dataset.tab === t)));
+  document.querySelectorAll('.sc-panel').forEach((x) => { x.hidden = x.id !== t; });
+  dash.setLink(t); dash.setParams({tab: t});
+};
+document.querySelectorAll('[data-tab]').forEach((b) => b.addEventListener('click', () => openTab(b.dataset.tab)));
+if (['#lists', '#list-summary', '#work-list'].includes(location.hash)) openTab('lists');
+
+const LIMIT = 200, stamp = d3.utcFormat('%-d %b %H:%M'), at = (v) => new Date(v + ':00Z');
+const list = () => { const g = dash.data('work_list'); return g.status === 'ok' ? g.data : null; };
+dash.draw('listDate', (el) => { const g = dash.data('scope'); el.textContent = g.status === 'ok' ? stamp(at(g.data[0].data_date)) : '—'; });
+dash.draw('listTotal', (el) => { const r = list(); el.textContent = r ? n0(r.length) : '—'; });
+dash.draw('listShown', (el) => { const r = list(); el.textContent = r ? n0(setting('all') === 'yes' ? r.length : Math.min(LIMIT, r.length)) : '—'; });
+dash.draw('workSummary', (el) => {
+  const g = dash.data('work_summary');
+  d3.select(el).selectAll('tr').data(g.status === 'ok' ? g.data : []).join('tr').attr('data-key', (r) => r.discipline).classed('sc-sum', (r) => r.discipline === 'All selected')
+    .selectAll('td').data((r) => [r.discipline, ...['behind', 'd3', 'd7', 'd3_hours', 'd7_hours'].map((k) => n0(r[k]))]).join('td').text((v) => v);
+});
+dash.draw('workRows', (el) => {
+  const rows = (list() || []).slice(0, setting('all') === 'yes' ? undefined : LIMIT), f1 = (v) => v === null ? '' : minus(d3.format(',.1f')(v));
+  d3.select(el).selectAll('tr').data(rows, (r) => r.id).join('tr').attr('data-key', (r) => r.id).order()
+    .selectAll('td').data((r) => [[r.id], [f1(r.late_h)], [r.activity, 'sc-l sc-w'], [r.job, 'sc-l sc-w'], [r.discipline, 'sc-l'], [r.unit, 'sc-l'], [stamp(at(r.start))], [stamp(at(r.finish))], [n0(r.pct)], [f1(r.hours_left)], [f1(r.float_h)]]).join('td').attr('class', (c) => c[1] || null).text((c) => c[0]);
+});
+
+const tell = (k) => document.querySelectorAll('[data-export-note]').forEach((p) => { p.hidden = p.dataset.exportNote !== k; });
+const NAMES = {behind: 'Behind schedule', d3: '3-day look-ahead', d7: '7-day look-ahead'};
+document.querySelectorAll('[data-export]').forEach((b) => b.addEventListener('click', async () => {
+  tell(null);
+  const rows = list(), sc = dash.data('scope');
+  if (!rows || !rows.length || sc.status !== 'ok') return tell('empty');
+  const p = dash.params(), kind = setting('list'), from = at(sc.data[0].data_date), long = d3.utcFormat('%-d %b %Y %H:%M');
+  const pick = (k, all) => (p[k] || []).length ? p[k].map((v) => nice[v] || v).join(', ') : all;
+  const o = {
+    title: NAMES[kind], late: kind === 'behind', rows: rows.map((r) => ({...r, phase: nice[r.phase] || r.phase})),
+    period: kind === 'behind' ? `Open past planned finish at ${long(from)}` : `${long(from)} to ${long(new Date(+from + (kind === 'd3' ? 3 : 7) * 864e5))}`,
+    selection: `Units: ${pick('units', 'all')}. Trades: ${pick('disciplines', 'all')}. Phases: ${pick('phases', 'all')}`
+  };
+  b.disabled = true;
+  try {
+    const downloads = await claude.use('downloads');
+    if (!downloads) return tell('off');
+    const trades = (p.disciplines || []).length === 1 ? p.disciplines[0] : (p.disciplines || []).length ? 'selected trades' : 'all trades';
+    await downloads.save({filename: `TAR2027 ${NAMES[kind]} - ${trades} - ${sc.data[0].data_date.slice(0, 10)}.${b.dataset.export}`, data: window.tarExport[b.dataset.export](o)});
+  } catch (e) {
+    if (e?.code !== 'declined') tell(['unavailable', 'not_granted', 'capability_disabled', 'capability_removed', 'extension_not_enabled'].includes(e?.code) ? 'off' : 'failed');
+  } finally { b.disabled = false; }
+}));
+</script>
