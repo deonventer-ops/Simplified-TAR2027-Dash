@@ -13,7 +13,7 @@
   <h1>TAR 2027 progress</h1>
   <label for="password">Password</label>
   <input id="password" type="password" autocomplete="current-password" required autofocus>
-  <button type="submit">Open dashboard</button>
+  <button type="button">Open dashboard</button>
   <p id="lock-note" role="status"></p>
 </form>
 <script>{{d3}}</script>
@@ -23,9 +23,11 @@
 </main>
 <script type="application/json" id="sealed">{{sealed}}</script>
 <script>
-document.getElementById('lock').addEventListener('submit', async (e) => {
-  e.preventDefault();
-  const note = document.getElementById('lock-note'), button = e.target.querySelector('button'), field = document.getElementById('password');
+// Click and Enter are handled directly, because file previews can block form submission.
+const lock = document.getElementById('lock'), button = lock.querySelector('button'), field = document.getElementById('password');
+const unlock = async () => {
+  const note = document.getElementById('lock-note');
+  if (button.disabled || !field.value) return;
   if (!window.crypto?.subtle || !window.DecompressionStream) { note.textContent = 'This browser is too old to open the dashboard. Please update it.'; return; }
   button.disabled = true; note.textContent = 'Opening…';
   let data;
@@ -37,10 +39,13 @@ document.getElementById('lock').addEventListener('submit', async (e) => {
     data = await new Response(new Blob([packed]).stream().pipeThrough(new DecompressionStream('gzip'))).json();
   } catch { note.textContent = 'That password did not work.'; button.disabled = false; field.select(); return; }
   field.value = '';
-  e.target.hidden = true;
+  lock.hidden = true;
   document.getElementById('dashboard').hidden = false;
   dash.load(data);
-});
+};
+button.addEventListener('click', unlock);
+field.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); unlock(); } });
+lock.addEventListener('submit', (e) => e.preventDefault());
 </script>
 </body>
 </html>
