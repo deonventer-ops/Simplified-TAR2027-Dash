@@ -35,7 +35,11 @@ def download(session, file, path):
     if os.path.getsize(path) != int(file['size']): sys.exit(f"{file['name']} did not download completely.")
 
 def main(out):
-    key = json.loads(os.environ['GOOGLE_SERVICE_ACCOUNT_KEY'])
+    # Say what is wrong without showing any of the value, because this log can be public.
+    try: key = json.loads(os.environ['GOOGLE_SERVICE_ACCOUNT_KEY'])
+    except ValueError: key = None
+    if not isinstance(key, dict) or not {'client_email', 'private_key', 'token_uri'} <= key.keys():
+        sys.exit('GOOGLE_SERVICE_ACCOUNT_KEY is not a service account key. Paste the whole JSON key file, from { to }.')
     session = AuthorizedSession(service_account.Credentials.from_service_account_info(key, scopes=[SCOPE]))
     files = newest(session, os.environ['DRIVE_FOLDER_ID'])
     if not files: sys.exit('No .xer or .zip files found. Does the service account have access to the folder?')

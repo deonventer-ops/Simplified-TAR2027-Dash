@@ -33,7 +33,7 @@ window.dash = (() => {
       Object.keys(params).forEach((k) => { if (params[k] === null) delete params[k]; });
       cache = {}; redraw();
     },
-    setLink: (id) => history.replaceState(null, '', '#' + id),
+    setLink: (id) => { try { history.replaceState(null, '', '#' + id); } catch { /* refused inside a file preview */ } },
     load: (d) => { rows = d; cache = {}; redraw(); }
   };
 })();
